@@ -1,0 +1,8 @@
+# Ignore temporary files and OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+__pycache__/
+*.pyc
+*.blend1

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurea Residences — Резиденция в Смолевичском Кристалле</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- =====================================================================
+       SECTION 0: INTERACTIVE 3D ARCHITECTURAL STAGE (100VH)
+  ====================================================================== -->
+  <section id="stage-section" class="stage-section">
+    <canvas id="scene-canvas" aria-label="Интерактивная 3D модель виллы Aurea"></canvas>
+
+    <!-- Subtle edge vignettes for legible luxury HUD -->
+    <div class="stage-vignette-top"></div>
+    <div class="stage-vignette-bottom"></div>
+
+    <!-- Giant Editorial AUREA Hero Watermark (visible on Hero chapter) -->
+    <div id="hero-watermark" class="hero-watermark visible" aria-hidden="true">AUREA</div>
+
+    <!-- Top Floating Navigation Bar -->
+    <header class="top-nav">
+      <a href="#stage-section" class="brand" id="brand-home">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3L25 23H3L14 3Z" stroke="currentColor" stroke-width="1.35" />
+          <path d="M9.5 18H18.5" stroke="currentColor" stroke-width="1.25" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">AUREA</span>
+          <span class="brand-sub">RESIDENCES</span>
+        </div>
+      </a>
+
+      <nav class="chapter-nav" aria-label="Разделы 3D тура">
+        <button class="chapter-btn" data-nav="construction">Строительство</button>
+        <button class="chapter-btn active" data-nav="residence">Резиденция</button>
+        <button class="chapter-btn" data-nav="architecture">Архитектура</button>
+        <button class="chapter-btn" data-nav="interiors">Интерьеры</button>
+        <button class="chapter-btn" data-nav="floor2">Второй этаж</button>
+        <button class="chapter-btn" data-nav="evening">Вечер</button>
+      </nav>
+
+      <div class="nav-utilities">
+        <button id="btn-sound" class="util-btn" title="Включить или выключить звук атмосферы">
+          <svg viewBox="0 0 20 20" fill="none" width="15" height="15">
+            <path d="M3 8H6.5L11 4.5V15.5L6.5 12H3V8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path id="sound-wave" d="M14 7.5C15.1 8.6 15.1 11.4 14 12.5M16.2 5.4C18.3 7.5 18.3 12.5 16.2 14.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.35" />
+          </svg>
+          <span id="sound-label">Звук выкл.</span>
+        </button>
+        <button id="btn-fullscreen" class="util-btn icon-only" title="На весь экран" aria-label="На весь экран">
+          <svg viewBox="0 0 20 20" fill="none" width="15" height="15">
+            <path d="M3 7V3H7M13 3H17V7M17 13V17H13M7 17H3V13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top-center 360° Drag Hint Pill -->
+    <div id="drag-hint" class="drag-hint">
+      <span class="drag-dot"></span>
+      <span>Обзор 360° · Потяните в сторону</span>
+    </div>
+
+    <!-- Bottom HUD Overlay -->
+    <div class="bottom-hud">
+      <!-- Bottom-Left: Chapter Info + Play/Continue Controls -->
+      <div class="hud-story">
+        <div id="story-kicker" class="story-kicker">ЧАСТНАЯ РЕЗИДЕНЦИЯ · СМОЛЕВИЧСКИЙ КРИСТАЛЛ</div>
+        <h1 id="story-title" class="story-title">Резиденция Aurea</h1>
+        <p id="story-desc" class="story-desc">
+          Стекло, тёплый кедр и травертин среди хвойного леса и горных вершин: подогреваемый бассейн, гриль-терраса, бильярдная на 2-м этаже и гараж с белой Opel Zafira A.
+        </p>
+        <div class="story-actions">
+          <button id="btn-prev" class="circle-icon-btn" title="Предыдущий кадр" aria-label="Предыдущий кадр">
+            <svg viewBox="0 0 16 16" fill="none" width="13" height="13">
+              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button id="btn-continue" class="continue-btn">
+            <span class="play-ring">
+              <svg viewBox="0 0 14 14" fill="currentColor" width="9" height="9">
+                <path d="M3.5 2.2L11.5 7L3.5 11.8V2.2Z" />
+              </svg>
+            </span>
+            <span>Продолжить</span>
+          </button>
+          <button id="btn-autoplay" class="autoplay-btn" title="Автоматический кинематографический тур">
+            <span class="auto-dot"></span>
+            <span id="autoplay-label">Автотур</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Center: Interactive Tour Timeline -->
+      <div class="hud-timeline">
+        <div id="timeline-dots" class="timeline-dots" role="tablist" aria-label="Точки маршрута"></div>
+        <div class="timeline-track">
+          <div id="timeline-fill" class="timeline-fill"></div>
+        </div>
+        <div class="scroll-cue">Листайте вниз · Планировки и чертежи</div>
+      </div>
+
+      <!-- Bottom-Right: Quick Actions + Context Next-Scene Pill -->
+      <div class="hud-right">
+        <button id="btn-next-pill" class="next-scene-pill">
+          <span id="next-pill-label">Фасад</span>
+          <span class="plus-badge">+</span>
+        </button>
+        <div class="hud-right-links">
+          <a href="#about-house" class="hud-link-btn">О доме ↓</a>
+          <button id="btn-gallery" class="hud-link-btn">
+            <svg viewBox="0 0 16 16" fill="none" width="13" height="13">
+              <rect x="2" y="2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+              <rect x="9.2" y="2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+              <rect x="2" y="9.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+              <rect x="9.2" y="9.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+            <span>Галерея</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Curtain -->
+    <div id="loader" class="loader">
+      <div class="loader-inner">
+        <div class="loader-brand">AUREA RESIDENCES</div>
+        <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+        <div class="loader-sub">Загрузка 3D-сцены резиденции в Смолевичском Кристалле…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL: GALLERY / INSTANT 3D TELEPORT MENU
+  ====================================================================== -->
+  <div id="gallery-modal" class="gallery-modal" aria-hidden="true">
+    <div class="gallery-panel">
+      <div class="gallery-header">
+        <div>
+          <div class="kicker-dark">НАВИГАЦИЯ ПО ВИЛЛЕ</div>
+          <h2 class="gallery-heading">Ключевые ракурсы 3D-тура</h2>
+        </div>
+        <button id="btn-close-gallery" class="close-modal-btn" aria-label="Закрыть галерею">✕</button>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 1: EDITORIAL ARCHITECTURE — "ВТОРОЙ СВЕТ" & WIREFRAME BLUEPRINT
+  ====================================================================== -->
+  <section id="about-house" class="editorial-section">
+    <div class="container">
+      <div class="elevation-grid">
+        <!-- Left: Interactive Architectural Elevation Wireframe Blueprint -->
+        <div class="blueprint-box">
+          <div class="blueprint-label">АРХИТЕКТУРНЫЙ РАЗРЕЗ · ФАСАД ЮГ</div>
+          <svg class="elevation-svg" viewBox="0 0 640 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Crisp alpine mountain skyline behind the treeline -->
+            <path d="M10 172 L95 92 L168 140 L285 58 L398 128 L508 74 L630 165" stroke="#cfc9be" stroke-width="1.1" stroke-dasharray="4 4" />
+            <!-- Ground datum line -->
+            <line x1="16" y1="242" x2="624" y2="242" stroke="#9e9689" stroke-width="1.2" />
+
+            <!-- Garage (Left) -->
+            <rect x="34" y="176" width="110" height="66" stroke="#2f2d2a" stroke-width="1.4" />
+            <line x1="26" y1="176" x2="152" y2="176" stroke="#2f2d2a" stroke-width="2.4" />
+            <rect x="52" y="196" width="74" height="46" stroke="#6f6a61" stroke-width="1" />
+            <line x1="52" y1="208" x2="126" y2="208" stroke="#b5afa4" stroke-width="0.8" />
+            <line x1="52" y1="220" x2="126" y2="220" stroke="#b5afa4" stroke-width="0.8" />
+            <line x1="52" y1="232" x2="126" y2="232" stroke="#b5afa4" stroke-width="0.8" />
+
+            <!-- White Opel Zafira A silhouette parked by garage -->
+            <path d="M46 242 H118 L119 231 L113 226 L101 224 L89 213 H58 L50 218 L47 230 Z" fill="#ffffff" stroke="#2f2d2a" stroke-width="1.25" />
+            <circle cx="62" cy="242" r="6" fill="#f5f4f0" stroke="#2f2d2a" stroke-width="1.3" />
+            <circle cx="104" cy="242" r="6" fill="#f5f4f0" stroke="#2f2d2a" stroke-width="1.3" />
+            <line x1="60" y1="211" x2="88" y2="211" stroke="#2f2d2a" stroke-width="1.2" />
+
+            <!-- Main Two-Story Villa Cantilevered Roof -->
+            <line x1="158" y1="108" x2="474" y2="108" stroke="#1f1e1c" stroke-width="3" />
+            <rect x="172" y="112" width="286" height="130" stroke="#2f2d2a" stroke-width="1.4" />
+
+            <!-- Double-height left glass living room -->
+            <line x1="216" y1="112" x2="216" y2="242" stroke="#9e9689" stroke-width="0.9" />
+            <line x1="262" y1="112" x2="262" y2="242" stroke="#9e9689" stroke-width="0.9" />
+
+            <!-- Central Travertine Chimney Monolith -->
+            <rect x="294" y="92" width="34" height="150" fill="#ebe5d9" stroke="#2f2d2a" stroke-width="1.4" />
+            <rect x="301" y="212" width="20" height="22" fill="#d97b38" fill-opacity="0.28" stroke="#c87236" stroke-width="1.1" />
+
+            <!-- Floor 2 Deck Slab (Right Wing: Billiard Room + Master Bedroom) -->
+            <line x1="328" y1="176" x2="458" y2="176" stroke="#1f1e1c" stroke-width="2.2" />
+            <!-- Vertical cedar louvers over 2nd floor billiard wing -->
+            <g stroke="#a8845d" stroke-width="0.9">
+              <line x1="336" y1="114" x2="336" y2="174" />
+              <line x1="344" y1="114" x2="344" y2="174" />
+              <line x1="352" y1="114" x2="352" y2="174" />
+              <line x1="360" y1="114" x2="360" y2="174" />
+              <line x1="368" y1="114" x2="368" y2="174" />
+              <line x1="376" y1="114" x2="376" y2="174" />
+              <line x1="384" y1="114" x2="384" y2="174" />
+            </g>
+            <!-- 3 Copper Pendants + Billiard Table icon on Floor 2 -->
+            <line x1="352" y1="158" x2="384" y2="158" stroke="#1d6d46" stroke-width="2.2" />
+            <line x1="358" y1="158" x2="358" y2="174" stroke="#2f2d2a" stroke-width="1.2" />
+            <line x1="378" y1="158" x2="378" y2="174" stroke="#2f2d2a" stroke-width="1.2" />
+            <!-- Staircase silhouette right -->
+            <path d="M418 242 L448 178" stroke="#7c756b" stroke-width="1.2" stroke-dasharray="3 2" />
+
+            <!-- Pool basin beneath terrace -->
+            <rect x="190" y="242" width="142" height="16" fill="#2aa3b5" fill-opacity="0.2" stroke="#2b8fa0" stroke-width="1.2" />
+
+            <!-- Grill Zone Pergola (Far Right) -->
+            <rect x="478" y="182" width="126" height="60" stroke="#2f2d2a" stroke-width="1.2" />
+            <line x1="472" y1="182" x2="610" y2="182" stroke="#1f1e1c" stroke-width="2.2" />
+            <!-- BBQ station silhouette -->
+            <rect x="564" y="218" width="32" height="24" fill="#e6dfd1" stroke="#2f2d2a" stroke-width="1.1" />
+            <path d="M578 214 Q575 204 581 198" stroke="#c87236" stroke-width="1.1" fill="none" />
+
+            <!-- Dimension callouts -->
+            <line x1="164" y1="112" x2="164" y2="242" stroke="#b5afa4" stroke-width="0.9" />
+            <text x="158" y="148" fill="#7c756b" font-size="10" text-anchor="end">6.8 м</text>
+            <text x="261" y="274" fill="#7c756b" font-size="10" text-anchor="middle">Бассейн 10 × 5 м</text>
+            <text x="84" y="274" fill="#7c756b" font-size="10" text-anchor="middle">Opel Zafira A</text>
+            <text x="542" y="274" fill="#7c756b" font-size="10" text-anchor="middle">Гриль-пергола</text>
+
+            <!-- Interactive Amber Hotspots -->
+            <g class="bp-hotspot active" data-bp="living" transform="translate(238, 178)">
+              <circle r="11" fill="#c87c45" fill-opacity="0.22" />
+              <circle r="5" fill="#c87c45" />
+            </g>
+            <g class="bp-hotspot" data-bp="billiards" transform="translate(368, 146)">
+              <circle r="11" fill="#c87c45" fill-opacity="0.22" />
+              <circle r="5" fill="#c87c45" />
+            </g>
+            <g class="bp-hotspot" data-bp="pool" transform="translate(262, 248)">
+              <circle r="11" fill="#c87c45" fill-opacity="0.22" />
+              <circle r="5" fill="#c87c45" />
+            </g>
+            <g class="bp-hotspot" data-bp="grill" transform="translate(576, 212)">
+              <circle r="11" fill="#c87c45" fill-opacity="0.22" />
+              <circle r="5" fill="#c87c45" />
+            </g>
+            <g class="bp-hotspot" data-bp="garage" transform="translate(84, 224)">
+              <circle r="11" fill="#c87c45" fill-opacity="0.22" />
+              <circle r="5" fill="#c87c45" />
+            </g>
+          </svg>
+
+          <!-- Interactive Blueprint Note Bar -->
+          <div class="bp-note">
+            <div>
+              <strong id="bp-note-title">Двусветная гостиная 6.8 м</strong>
+              <p id="bp-note-desc">Панорамное остекление от пола до плоской кровли, двусторонний камин из травертина и выход на террасу.</p>
+            </div>
+            <button id="bp-jump-btn" class="text-jump-btn" data-stop="living">В 3D ↗</button>
+          </div>
+        </div>
+
+        <!-- Right: Editorial Copy & Specs -->
+        <div class="editorial-copy">
+          <div class="kicker-dark">АРХИТЕКТУРА ПРОСТРАНСТВА</div>
+          <h2 class="section-heading">Второй свет</h2>
+          <p class="editorial-lead">
+            Двухэтажная композиция Aurea построена вокруг живого диалога камня, стекла и кедра.
+            Левое крыло отдано просторной гостиной высотой почти семь метров, а правое объединяет кухню-остров,
+            парящую дубовую лестницу и второй этаж с бильярдным залом и мастер-спальней.
+          </p>
+          <p class="editorial-body">
+            Снаружи жилой объём продолжается террасой из натурального травертина: здесь расположены подогреваемый
+            бирюзовый бассейн, архитектурная гриль-зона под перголой из кедра, а слева у современного гаража —
+            просторный базальтовый подъезд, где припаркована белая Opel Zafira A.
+          </p>
+
+          <div class="specs-strip">
+            <div class="spec-item">
+              <div class="spec-val">340 м²</div>
+              <div class="spec-label">Общая площадь дома</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-val">6.8 м</div>
+              <div class="spec-label">Высота второго света</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-val">10 × 5 м</div>
+              <div class="spec-label">Бассейн с подогревом</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION 2: INTERACTIVE 2D FLOOR PLANS — "ВНУТРИ ВИЛЛЫ"
+  ====================================================================== -->
+  <section id="floor-plans" class="plans-section">
+    <div class="container">
+      <div class="plans-header">
+        <div>
+          <div class="kicker-dark">ПЛАНИРОВКИ И УЧАСТОК</div>
+          <h2 class="section-heading">Внутри виллы</h2>
+        </div>
+        <div class="floor-tabs" role="tablist">
+          <button class="floor-tab active" data-floor="1">1 этаж и участок</button>
+          <button class="floor-tab" data-floor="2">2 этаж · Бильярд и спальни</button>
+        </div>
+      </div>
+
+      <div class="plans-grid">
+        <!-- Left: Interactive SVG 2D Floor Plan -->
+        <div class="plan-canvas-wrap">
+          <!-- FLOOR 1 + SITE PLAN -->
+          <svg id="plan-floor-1" class="plan-svg active" viewBox="0 0 640 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Site boundary -->
+            <rect x="16" y="16" width="608" height="388" rx="4" stroke="#dcd6cb" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Garage & Driveway with Opel Zafira A -->
+            <g class="plan-room" data-room="garage">
+              <rect x="32" y="54" width="124" height="118" fill="#ece8df" stroke="#2f2d2a" stroke-width="1.5" />
+              <rect x="32" y="172" width="124" height="198" fill="#e2dfd8" stroke="#9e9689" stroke-width="1.1" />
+              <!-- White Opel Zafira A top-down icon -->
+              <g transform="translate(94, 265) rotate(-14)">
+                <rect x="-18" y="-42" width="36" height="84" rx="8" fill="#ffffff" stroke="#2f2d2a" stroke-width="1.3" />
+                <rect x="-14" y="-20" width="28" height="46" rx="4" fill="#d9e3ea" stroke="#5b6670" stroke-width="0.9" />
+                <line x1="-11" y1="-16" x2="-11" y2="22" stroke="#2f2d2a" stroke-width="1" />
+                <line x1="11" y1="-16" x2="11" y2="22" stroke="#2f2d2a" stroke-width="1" />
+              </g>
+              <text x="94" y="110" class="plan-label" text-anchor="middle">ГАРАЖ</text>
+              <text x="94" y="126" class="plan-sublabel" text-anchor="middle">58 м²</text>
+              <text x="94" y="346" class="plan-sublabel" text-anchor="middle">Opel Zafira A</text>
+            </g>
+
+            <!-- Living Room (Double-Height) -->
+            <g class="plan-room active" data-room="living">
+              <rect x="174" y="54" width="144" height="148" fill="#f7efe6" stroke="#2f2d2a" stroke-width="1.5" />
+              <!-- L-sofa icon -->
+              <path d="M192 92 H260 V114 H214 V156 H192 Z" stroke="#7c756b" stroke-width="1" fill="none" />
+              <rect x="228" y="128" width="34" height="22" stroke="#7c756b" stroke-width="1" fill="none" />
+              <!-- Chimney hearth -->
+              <rect x="304" y="172" width="32" height="32" fill="#d8c8b4" stroke="#2f2d2a" stroke-width="1.3" />
+              <text x="244" y="80" class="plan-label" text-anchor="middle">ГОСТИНАЯ</text>
+              <text x="244" y="182" class="plan-sublabel" text-anchor="middle">68 м² · 2-й свет</text>
+            </g>
+
+            <!-- Kitchen & Staircase -->
+            <g class="plan-room" data-room="kitchen">
+              <rect x="318" y="54" width="152" height="148" fill="#f2efe9" stroke="#2f2d2a" stroke-width="1.5" />
+              <!-- Island -->
+              <rect x="348" y="114" width="66" height="22" stroke="#7c756b" stroke-width="1.1" />
+              <!-- Stair steps -->
+              <g stroke="#8e877c" stroke-width="0.9">
+                <rect x="430" y="74" width="32" height="106" />
+                <line x1="430" y1="88" x2="462" y2="88" />
+                <line x1="430" y1="102" x2="462" y2="102" />
+                <line x1="430" y1="116" x2="462" y2="116" />
+                <line x1="430" y1="130" x2="462" y2="130" />
+                <line x1="430" y1="144" x2="462" y2="144" />
+                <line x1="430" y1="158" x2="462" y2="158" />
+              </g>
+              <text x="380" y="84" class="plan-label" text-anchor="middle">КУХНЯ</text>
+              <text x="380" y="168" class="plan-sublabel" text-anchor="middle">46 м² + лестница</text>
+            </g>
+
+            <!-- Swimming Pool & Travertine Terrace -->
+            <g class="plan-room" data-room="pool">
+              <rect x="174" y="216" width="212" height="154" fill="#ece7dd" stroke="#9e9689" stroke-width="1.2" />
+              <rect x="202" y="246" width="166" height="92" rx="2" fill="#2ca4b5" fill-opacity="0.22" stroke="#298a9a" stroke-width="1.4" />
+              <!-- Sun loungers -->
+              <rect x="180" y="252" width="14" height="32" stroke="#8b775d" stroke-width="1" />
+              <rect x="180" y="298" width="14" height="32" stroke="#8b775d" stroke-width="1" />
+              <text x="285" y="288" class="plan-label" text-anchor="middle">БАССЕЙН</text>
+              <text x="285" y="305" class="plan-sublabel" text-anchor="middle">10 × 5 м · Подогрев</text>
+            </g>
+
+            <!-- Outdoor Grill Zone & Pergola -->
+            <g class="plan-room" data-room="grill">
+              <rect x="394" y="216" width="210" height="154" fill="#efeae0" stroke="#2f2d2a" stroke-width="1.4" />
+              <!-- Outdoor dining table -->
+              <rect x="424" y="264" width="76" height="44" stroke="#7c756b" stroke-width="1.1" />
+              <!-- L-shaped BBQ counter -->
+              <path d="M538 232 H586 V344 H558 V256 H538 Z" fill="#dfd7c8" stroke="#2f2d2a" stroke-width="1.2" />
+              <!-- Grill box -->
+              <rect x="562" y="274" width="20" height="38" fill="#c87c45" fill-opacity="0.35" stroke="#b35c2a" stroke-width="1.1" />
+              <text x="488" y="244" class="plan-label" text-anchor="middle">ГРИЛЬ-ЗОНА</text>
+              <text x="488" y="340" class="plan-sublabel" text-anchor="middle">Пергола · BBQ · 54 м²</text>
+            </g>
+          </svg>
+
+          <!-- FLOOR 2 PLAN -->
+          <svg id="plan-floor-2" class="plan-svg" viewBox="0 0 640 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="16" width="608" height="388" rx="4" stroke="#dcd6cb" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Double-height Void over Living Room -->
+            <g class="plan-room" data-room="living">
+              <rect x="64" y="68" width="186" height="284" fill="#f0ede7" stroke="#9e9689" stroke-width="1.2" stroke-dasharray="5 4" />
+              <line x1="64" y1="68" x2="250" y2="352" stroke="#d9d2c7" stroke-width="1" />
+              <line x1="250" y1="68" x2="64" y2="352" stroke="#d9d2c7" stroke-width="1" />
+              <text x="157" y="206" class="plan-label" text-anchor="middle">ВТОРОЙ СВЕТ</text>
+              <text x="157" y="224" class="plan-sublabel" text-anchor="middle">Открытый проём над гостиной</text>
+            </g>
+
+            <!-- 2nd Floor Billiard Room -->
+            <g class="plan-room active" data-room="billiards">
+              <rect x="250" y="68" width="140" height="284" fill="#f7efe6" stroke="#2f2d2a" stroke-width="1.6" />
+              <!-- Billiard table top-down -->
+              <rect x="278" y="138" width="84" height="146" rx="3" fill="#1b6e44" fill-opacity="0.24" stroke="#185a38" stroke-width="1.5" />
+              <rect x="286" y="146" width="68" height="130" stroke="#185a38" stroke-width="0.9" />
+              <circle cx="320" cy="186" r="4" fill="#c87c45" />
+              <circle cx="320" cy="244" r="3" fill="#ffffff" stroke="#185a38" />
+              <text x="320" y="106" class="plan-label" text-anchor="middle">БИЛЬЯРДНАЯ</text>
+              <text x="320" y="324" class="plan-sublabel" text-anchor="middle">52 м² · 2 этаж</text>
+            </g>
+
+            <!-- Spa Bathroom -->
+            <g class="plan-room" data-room="bathroom">
+              <rect x="390" y="68" width="136" height="136" fill="#f2efe9" stroke="#2f2d2a" stroke-width="1.5" />
+              <!-- Oval tub -->
+              <ellipse cx="464" cy="108" rx="32" ry="16" fill="#ffffff" stroke="#2f2d2a" stroke-width="1.2" />
+              <!-- Dual vanity on left wall -->
+              <rect x="398" y="132" width="18" height="60" stroke="#7c756b" stroke-width="1" />
+              <circle cx="407" cy="148" r="4.5" stroke="#7c756b" />
+              <circle cx="407" cy="174" r="4.5" stroke="#7c756b" />
+              <text x="466" y="158" class="plan-label" text-anchor="middle">ВАННАЯ SPA</text>
+            </g>
+
+            <!-- Master Bedroom -->
+            <g class="plan-room" data-room="bedroom">
+              <rect x="390" y="204" width="136" height="148" fill="#f2efe9" stroke="#2f2d2a" stroke-width="1.5" />
+              <!-- King Bed -->
+              <rect x="424" y="230" width="68" height="72" rx="2" stroke="#7c756b" stroke-width="1.2" />
+              <rect x="431" y="236" width="22" height="14" stroke="#9e9689" stroke-width="0.9" />
+              <rect x="461" y="236" width="22" height="14" stroke="#9e9689" stroke-width="0.9" />
+              <text x="458" y="324" class="plan-label" text-anchor="middle">МАСТЕР-СПАЛЬНЯ</text>
+              <text x="458" y="339" class="plan-sublabel" text-anchor="middle">38 м² · Панорама</text>
+            </g>
+
+            <!-- Stairwell Void & Top Landing Gallery -->
+            <g class="plan-room" data-room="kitchen">
+              <rect x="526" y="68" width="58" height="92" fill="#efeae1" stroke="#2f2d2a" stroke-width="1.4" />
+              <rect x="526" y="160" width="58" height="192" fill="#f7f5f0" stroke="#2f2d2a" stroke-width="1.4" />
+              <g stroke="#8e877c" stroke-width="0.9">
+                <line x1="532" y1="176" x2="578" y2="176" />
+                <line x1="532" y1="196" x2="578" y2="196" />
+                <line x1="532" y1="216" x2="578" y2="216" />
+                <line x1="532" y1="236" x2="578" y2="236" />
+                <line x1="532" y1="256" x2="578" y2="256" />
+                <line x1="532" y1="276" x2="578" y2="276" />
+                <line x1="532" y1="296" x2="578" y2="296" />
+                <line x1="532" y1="316" x2="578" y2="316" />
+              </g>
+              <text x="555" y="114" class="plan-sublabel" text-anchor="middle" font-weight="600">ХОЛЛ</text>
+              <text x="555" y="338" class="plan-sublabel" text-anchor="middle">ЛЕСТНИЦА</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right: Selected Room Architectural Detail Card -->
+        <aside class="room-card">
+          <div class="room-card-badge" id="room-card-floor">1 ЭТАЖ · ОСНОВНОЕ КРЫЛО</div>
+          <h3 class="room-card-title" id="room-card-title">Гостиная</h3>
+          <div class="room-card-meta">
+            <span id="room-card-area">68 м²</span>
+            <span>·</span>
+            <span id="room-card-ceiling">Потолок 6.8 м</span>
+          </div>
+          <p class="room-card-desc" id="room-card-desc">
+            Просторная двусветная гостиная с панорамным остеклением от пола до потолка, модульным диваном,
+            креслом из терракотовой кожи и двусторонним камином из натурального травертина.
+          </p>
+          <ul class="room-features" id="room-card-features">
+            <li>Двусторонний дровяной камин в травертине</li>
+            <li>Раздвижные стеклянные порталы на террасу к бассейну</li>
+            <li>Массив дуба, тёплая штукатурка и скрытая вечерняя подсветка</li>
+          </ul>
+          <button id="room-jump-3d" class="primary-pill-btn" data-stop="living">
+            <span>Смотреть в 3D</span>
+            <span>↗</span>
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION 3: TWILIGHT PRIVATE SHOWING BOOKING — "ВСТРЕЧА В AUREA"
+  ====================================================================== -->
+  <section id="booking" class="booking-section">
+    <div class="booking-overlay"></div>
+    <div class="container booking-grid">
+      <div class="booking-intro">
+        <div class="kicker-light">ИНДИВИДУАЛЬНЫЙ ПОКАЗ</div>
+        <h2 class="booking-heading">Встреча в Aurea</h2>
+        <p class="booking-lead">
+          Организуем закрытый просмотр резиденции в удобное время — днём у бассейна и гриль-террасы
+          или на закате, когда загорается вечерняя подсветка виллы и бильярдного зала.
+        </p>
+        <div class="booking-highlights">
+          <div>
+            <strong>Локация</strong>
+            <span>Смолевичский Кристалл · Участок 24 сотки у леса</span>
+          </div>
+          <div>
+            <strong>Комплектация</strong>
+            <span>Бассейн, гриль-зона, бильярд 2-й этаж, гараж</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="booking-form" class="booking-form">
+        <label class="field">
+          <span>Имя</span>
+          <input type="text" name="name" placeholder="Как к вам обращаться" required />
+        </label>
+        <label class="field">
+          <span>Телефон или почта</span>
+          <input type="text" name="contact" placeholder="+7 (999) 000-00-00 или email" required />
+        </label>
+        <label class="field">
+          <span>Что вас интересует</span>
+          <select name="interest">
+            <option value="visit">Личный просмотр резиденции</option>
+            <option value="project">Архитектурный проект и чертежи</option>
+            <option value="custom">Индивидуальная адаптация участка</option>
+          </select>
+        </label>
+        <button type="submit" class="submit-btn">Записаться на показ</button>
+        <p id="booking-feedback" class="booking-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© AUREA RESIDENCES · Интерактивный 3D-проект частной виллы</span>
+        <a href="#stage-section" class="back-top">Вернуться в 3D ↑</a>
+      </div>
+    </footer>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
